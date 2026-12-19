@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Finish connecting | Colonial Driving School Reports</title>
+<style>body{font:17px/1.6 system-ui,sans-serif;max-width:42rem;margin:3rem auto;padding:0 1rem;color:#222}h1{line-height:1.25}footer{margin-top:3rem;font-size:.9rem;color:#555}</style>
+</head>
+<body>
+<h1>Finish connecting</h1>
+<p id="message" role="status">Press the button, then paste into the prompt on the school's computer.</p>
+<p><button id="copy" type="button">Copy address</button></p>
+<textarea id="manual" rows="5" cols="50" readonly hidden></textarea>
+<script>
+  const address = location.href;
+  const query = new URLSearchParams(location.search);
+  const message = document.getElementById("message");
+  const button = document.getElementById("copy");
+  const manual = document.getElementById("manual");
+  if (!query.get("code")) {
+    button.hidden = true;
+    message.textContent = query.get("error")
+      ? "QuickBooks was not connected: " + query.get("error")
+      : "There is nothing to copy. Start the connection from the school's computer.";
+  }
+  // Keep the one-time code out of the address bar and browser history.
+  history.replaceState(null, "", location.pathname);
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(address);
+      message.textContent = "Copied. Paste it into the prompt, then close this page.";
+    } catch {
+      manual.hidden = false;
+      manual.value = address;
+      manual.select();
+      message.textContent = "Copy the text below, paste it into the prompt, then close this page.";
+    }
+  });
+</script>
+
+</body>
+</html>
